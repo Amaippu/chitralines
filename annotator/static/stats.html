@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Annotator Stats</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #1c1c1c; color: #eee; margin: 24px; }
+        table { border-collapse: collapse; margin-bottom: 32px; }
+        th, td { padding: 6px 14px; border-bottom: 1px solid #444; text-align: left; }
+        th { color: #aaa; font-weight: 600; }
+        td.num { text-align: right; }
+        .err { color: #ff6b6b; }
+    </style>
+</head>
+<body>
+    <h2>Annotations per user</h2>
+    <table id="users"></table>
+    <h2>Recent saves (latest 200)</h2>
+    <table id="recent"></table>
+    <p id="msg" class="err"></p>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const row = (cells, tag = "td") => "<tr>" + cells.map(c => `<${tag}${typeof c === "number" ? ' class="num"' : ""}>${esc(c ?? "")}</${tag}>`).join("") + "</tr>";
+
+fetch("/api/stats").then(async res => {
+    if (res.status === 401) { document.getElementById("msg").textContent = "Not logged in — log in on the annotator page first."; return; }
+    const d = await res.json();
+    document.getElementById("users").innerHTML =
+        row(["User", "Saves", "Edges added", "Edges removed", "Images touched", "Last active"], "th") +
+        d.users.map(u => row([u.username, u.saves, u.edges_added, u.edges_removed, u.images, u.last_active])).join("");
+    document.getElementById("recent").innerHTML =
+        row(["When (UTC)", "User", "Image", "Added", "Removed", "Total edges after"], "th") +
+        d.recent.map(e => row([e.saved_at, e.username, e.filename, e.edges_added, e.edges_removed, e.edges_total])).join("");
+});
+</script>
+</body>
+</html>

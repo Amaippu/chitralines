@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Wall Annotator</title>
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
 
 <body>
@@ -31,6 +31,10 @@
             <span class="divider"></span>
             <span id="mode-indicator" class="mode-draw" title="Tab to toggle Select / Draw mode">✏️ Draw</span>
             <span id="save-status"></span>
+            <span class="divider"></span>
+            <span id="user-label"></span>
+            <a id="stats-link" href="stats.html" target="_blank">Stats</a>
+            <button id="logout-btn">Logout</button>
         </div>
     </div>
 
@@ -48,7 +52,17 @@
         </div>
     </div>
 
-    <script src="annotator.js?v=4"></script>
+    <div id="auth-overlay" hidden>
+        <form id="auth-form">
+            <h2>Wall Annotator</h2>
+            <input id="auth-username" placeholder="Username" autocomplete="username" required>
+            <input id="auth-password" type="password" placeholder="Password" autocomplete="current-password" required>
+            <div id="auth-error"></div>
+            <button type="submit" id="auth-login-btn">Log in</button>
+        </form>
+    </div>
+
+    <script src="annotator.js?v=6"></script>
 </body>
 
 </html>

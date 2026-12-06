@@ -228,3 +228,20 @@ button.btn-danger:disabled {
 body.select-mode #canvas {
     cursor: default;
 }
+/* ---- auth overlay / user label ---- */
+#auth-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.75);
+}
+#auth-overlay[hidden] { display: none; }
+#auth-form {
+    display: flex; flex-direction: column; gap: 10px;
+    width: 280px; padding: 24px; border-radius: 8px;
+    background: #2a2a2a; color: #eee;
+}
+#auth-form h2 { margin: 0 0 6px; font-size: 18px; }
+#auth-form input { padding: 8px; border-radius: 4px; border: 1px solid #555; background: #1c1c1c; color: #eee; }
+#auth-error { min-height: 1em; color: #ff6b6b; font-size: 13px; }
+#user-label { font-weight: 600; }
+#stats-link { color: inherit; margin: 0 8px; }

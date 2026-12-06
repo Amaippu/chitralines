@@ -12,3 +12,8 @@ __pycache__/
 .venv/*
 data
 **/data/**
+# annotator user/stats database (contains password hashes)
+annotator/*.db
+annotator/*.db-journal
+*.db-wal
+*.db-shm

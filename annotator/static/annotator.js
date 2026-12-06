@@ -828,6 +828,8 @@ let spaceHeld = false;
 let tabHeld = false;   // Tab held = select mode; release Tab = back to draw
 
 window.addEventListener("keydown", evt => {
+    // Don't hijack keys while typing in a text field (e.g. the login form)
+    if (evt.target instanceof HTMLInputElement || evt.target instanceof HTMLTextAreaElement) return;
     if (evt.code === "Space") spaceHeld = true;
     if (evt.key === "Shift") { state.angleSnapHeld = true; }
     // Tab (held): enter Select mode while key is down
@@ -929,6 +931,7 @@ async function saveAnnotation() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
         });
+        if (res.status === 401) { showAuth("Session expired — log in again, then save."); throw new Error("not logged in"); }
         if (!res.ok) throw new Error(await res.text());
         state.dirty = false;
         el.textContent = "saved";
@@ -950,6 +953,7 @@ async function loadDirectory() {
     const dirInput = document.getElementById("dir-input");
     state.dir = dirInput.value.trim();
     const res = await fetch("/api/images");
+    if (res.status === 401) { showAuth(); return; }
     if (!res.ok) {
         alert("Failed to list images: " + (await res.text()));
         return;
@@ -1057,7 +1061,52 @@ window.addEventListener("resize", () => {
     render();
 });
 
+// ----------------------------------------------------------------------------
+// Auth (login / sign-up)
+// ----------------------------------------------------------------------------
+
+function showAuth(message) {
+    document.getElementById("auth-overlay").hidden = false;
+    document.getElementById("auth-error").textContent = message || "";
+    document.getElementById("auth-username").focus();
+}
+
+async function submitAuth(endpoint) {
+    const username = document.getElementById("auth-username").value.trim();
+    const password = document.getElementById("auth-password").value;
+    const errEl = document.getElementById("auth-error");
+    errEl.textContent = "";
+    const res = await fetch(`/api/${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+    });
+    if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        errEl.textContent = body.detail || "Request failed";
+        return;
+    }
+    document.getElementById("auth-password").value = "";
+    document.getElementById("auth-overlay").hidden = true;
+    document.getElementById("user-label").textContent = username;
+    if (state.images.length === 0) loadDirectory();
+}
+
+document.getElementById("auth-form").onsubmit = evt => { evt.preventDefault(); submitAuth("login"); };
+document.getElementById("logout-btn").onclick = async () => {
+    if (state.dirty && !confirm("You have unsaved changes. Log out anyway?")) return;
+    await fetch("/api/logout", { method: "POST" });
+    location.reload();
+};
+
+async function boot() {
+    const res = await fetch("/api/me");
+    if (!res.ok) { showAuth(); return; }
+    document.getElementById("user-label").textContent = (await res.json()).username;
+    loadDirectory();
+}
+
 // initial boot
 resizeCanvasToWrap();
 render();
-loadDirectory();
+boot();
